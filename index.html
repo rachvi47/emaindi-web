@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in to emaindi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <section class="intro">
+      <p class="brand">emaindi</p>
+      <h1>Log in on your computer with your phone</h1>
+      <ol class="steps">
+        <li>Open emaindi on your phone.</li>
+        <li>Point the camera at the code on this screen.</li>
+        <li>This page signs you in by itself.</li>
+      </ol>
+      <p class="safety">Only scan the code on this page, and never share a screenshot of it. Anyone who scans it can open your account.</p>
+    </section>
+
+    <section class="scan" aria-label="QR code login">
+      <div class="viewfinder" id="qr-box">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+
+        <div class="qr" id="qr"></div>
+        <div class="spinner" id="spinner" role="status" aria-label="Loading"></div>
+
+        <div class="overlay" id="overlay" hidden>
+          <p id="overlay-text"></p>
+          <button type="button" id="retry">Show a new code</button>
+        </div>
+      </div>
+      <p class="status" id="status" aria-live="polite">Getting your code…</p>
+    </section>
+  </main>
+
+  <!-- QR code drawing library. You can download this file and host it yourself instead. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

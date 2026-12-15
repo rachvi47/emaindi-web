@@ -1,0 +1,189 @@
+:root {
+  --canvas: #e8eef0;
+  --surface: #ffffff;
+  --ink: #16202b;
+  --muted: #55636f;
+  --line: #d3dde1;
+  --teal: #176b5f;
+  --teal-ink: #ffffff;
+  --marigold: #f0a81e;
+  --danger: #a3361f;
+  --shadow: 0 1px 2px rgba(22, 32, 43, .06), 0 18px 40px -18px rgba(22, 32, 43, .28);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0d1418;
+    --surface: #16212a;
+    --ink: #e9f0f2;
+    --muted: #9db0b8;
+    --line: #26343e;
+    --teal: #3cb9a3;
+    --teal-ink: #08201b;
+    --danger: #ff9a85;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 40px -18px rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+.card {
+  width: min(880px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 48px;
+  align-items: center;
+  padding: 48px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  margin: 0 0 20px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--teal);
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+  max-width: 16ch;
+}
+
+.steps {
+  margin: 0 0 28px;
+  padding-left: 1.25rem;
+  max-width: 38ch;
+  color: var(--ink);
+}
+.steps li { margin-bottom: 8px; padding-left: 4px; }
+.steps li::marker { color: var(--teal); font-weight: 600; }
+
+.safety {
+  margin: 0;
+  max-width: 44ch;
+  padding-left: 14px;
+  border-left: 3px solid var(--marigold);
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+/* ---- the scan area: the QR code sits inside a camera-style frame ---- */
+
+.scan { display: grid; justify-items: center; gap: 16px; }
+
+.viewfinder {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+.qr {
+  width: 244px;
+  height: 244px;
+  padding: 10px;
+  background: #ffffff;       /* QR codes need a light background, even in dark mode */
+  border-radius: 10px;
+  transition: filter .2s ease, opacity .2s ease;
+}
+.qr img, .qr canvas { display: block; width: 100% !important; height: 100% !important; }
+
+.corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 0 solid var(--marigold);
+}
+.tl { top: 0;    left: 0;  border-top-width: 5px;    border-left-width: 5px;  border-top-left-radius: 12px; }
+.tr { top: 0;    right: 0; border-top-width: 5px;    border-right-width: 5px; border-top-right-radius: 12px; }
+.bl { bottom: 0; left: 0;  border-bottom-width: 5px; border-left-width: 5px;  border-bottom-left-radius: 12px; }
+.br { bottom: 0; right: 0; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: 12px; }
+
+.viewfinder.busy .qr,
+.viewfinder.stale .qr { filter: blur(6px); opacity: .35; }
+.viewfinder.done .corner { border-color: var(--teal); }
+
+.spinner {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--line);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin .9s linear infinite;
+}
+.spinner[hidden] { display: none; }
+
+.overlay {
+  position: absolute;
+  inset: 28px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 16px;
+  text-align: center;
+  border-radius: 10px;
+}
+.overlay[hidden] { display: none; }
+.overlay p { margin: 0; font-weight: 600; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--teal);
+  color: var(--teal-ink);
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.08); }
+button:focus-visible { outline: 3px solid var(--marigold); outline-offset: 3px; }
+
+.status {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: .95rem;
+  color: var(--muted);
+  text-align: center;
+}
+.status.error { color: var(--danger); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 3s; }
+  .qr { transition: none; }
+}
+
+@media (max-width: 760px) {
+  body { padding: 14px; align-items: start; }
+  .card { grid-template-columns: 1fr; gap: 28px; padding: 28px 22px; }
+  h1 { max-width: none; }
+}
