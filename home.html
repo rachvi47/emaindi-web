@@ -1,1 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14213D">
+<title>emaindi — Chats</title>
+<style>
+:root{
+  --navy:#14213D;
+  --gold:#FFC93C;
+  --paper:#FFF8E6;
+  --surface:#FFFFFF;
+  --surface-2:#F7F1E3;
+  --text:#17233B;
+  --muted:#788195;
+  --line:#E9E2D2;
+  --green:#269B68;
+  --shadow:0 12px 34px rgba(20,33,61,.10);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--paper);color:var(--text)
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{height:100%;min-height:560px;display:grid;grid-template-columns:360px minmax(0,1fr);max-width:1500px;margin:auto;background:var(--surface);box-shadow:var(--shadow)}
+.sidebar{display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0;background:var(--surface)}
+.topbar{height:76px;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--navy);color:white;flex-shrink:0}
+.brand{font-size:25px;font-weight:850;letter-spacing:-1px;color:var(--gold);flex:1}
+.icon-btn{width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:inherit;font-size:19px}
+.icon-btn:hover{background:rgba(255,255,255,.12)}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--navy);font-weight:800;flex-shrink:0}
+.search-wrap{padding:16px 16px 10px;background:var(--surface)}
+.search{width:100%;height:44px;border:1px solid var(--line);border-radius:24px;background:var(--surface-2);padding:0 16px 0 42px;outline:none;color:var(--text)}
+.search:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,60,.2)}
+.search-box{position:relative}
+.search-box:before{content:"⌕";position:absolute;left:15px;top:5px;font-size:27px;color:var(--muted)}
+.filters{display:flex;gap:8px;padding:4px 16px 14px;overflow:auto}
+.filter{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:7px 15px;border-radius:18px;font-size:13px;white-space:nowrap}
+.filter.active{background:var(--navy);border-color:var(--navy);color:var(--gold);font-weight:700}
+.section-label{padding:8px 18px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.chat-list{overflow:auto;flex:1}
+.chat{display:flex;align-items:center;gap:12px;padding:13px 17px;border:0;border-top:1px solid rgba(233,226,210,.65);width:100%;text-align:left;background:transparent;color:inherit}
+.chat:hover{background:#FFF9EB}
+.chat.selected{background:#FFF3CC;border-left:4px solid var(--gold);padding-left:13px}
+.chat .avatar{width:48px;height:48px;background:#E8EDF5;color:var(--navy)}
+.chat-info{min-width:0;flex:1}
+.chat-line{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.chat-name{font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-time{font-size:11px;color:var(--muted);white-space:nowrap}
+.chat-preview{font-size:12px;color:var(--muted);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unread{background:var(--green);color:white;border-radius:20px;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center;font-size:11px;font-weight:800}
+.sidebar-footer{padding:13px 17px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.sidebar-footer .avatar{width:36px;height:36px}
+.account{min-width:0;flex:1}
+.account strong{font-size:13px;display:block}
+.account small{color:var(--muted);font-size:11px}
+.main{display:flex;flex-direction:column;min-width:0;background:#FFFCF5}
+.welcome{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.logo-mark{width:86px;height:86px;border-radius:28px;background:var(--navy);display:grid;place-items:center;color:var(--gold);font-size:42px;font-weight:900;box-shadow:0 10px 25px rgba(20,33,61,.18)}
+.welcome h1{font-size:30px;color:var(--navy);margin:22px 0 8px;letter-spacing:-.8px}
+.welcome p{max-width:390px;color:var(--muted);line-height:1.65;margin:0}
+.welcome .hint{margin-top:24px;padding:10px 16px;border-radius:22px;background:#FFF2C9;color:#795B12;font-size:12px}
+.chat-header{height:76px;display:flex;align-items:center;gap:12px;padding:0 22px;background:var(--navy);color:white}
+.chat-header .avatar{background:var(--gold)}
+.peer{flex:1;min-width:0}
+.peer strong{display:block;font-size:15px}
+.peer small{color:#D7DFEC;font-size:12px}
+.messages{flex:1;overflow:auto;padding:24px clamp(16px,5vw,64px);display:flex;flex-direction:column;gap:12px;background-color:#FFFCF5;background-image:radial-gradient(rgba(20,33,61,.045) .7px,transparent .7px);background-size:18px 18px}
+.day{text-align:center;color:var(--muted);font-size:11px;margin:2px auto 10px;padding:6px 12px;border-radius:15px;background:#F5EEDC}
+.bubble{max-width:min(72%,520px);padding:11px 14px;border-radius:16px;box-shadow:0 2px 7px rgba(20,33,61,.06);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.bubble.in{align-self:flex-start;background:white;border:1px solid var(--line);border-top-left-radius:5px}
+.bubble.out{align-self:flex-end;background:#FFF0BD;border:1px solid #F3D982;border-top-right-radius:5px}
+.bubble time{display:block;text-align:right;color:var(--muted);font-size:10px;margin-top:4px}
+.composer{display:flex;gap:10px;align-items:center;padding:14px 20px;border-top:1px solid var(--line);background:white}
+.composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:24px;padding:13px 17px;outline:none;background:var(--surface-2)}
+.composer input:focus{border-color:var(--gold)}
+.send{width:46px;height:46px;border:0;border-radius:50%;background:var(--navy);color:var(--gold);font-size:19px;font-weight:800}
+.send:hover{background:#20365F}
+.mobile-back{display:none}
+@media(max-width:760px){
+  .app{display:block;min-height:100%;height:100%;box-shadow:none}
+  .sidebar{height:100%;border:0}
+  .main{display:none;height:100%}
+  .app.chat-open .sidebar{display:none}
+  .app.chat-open .main{display:flex}
+  .mobile-back{display:grid}
+  .topbar{height:68px}
+  .chat-header{height:68px;padding:0 12px}
+  .messages{padding:18px 13px}
+  .bubble{max-width:85%}
+  .composer{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar">
+    <header class="topbar">
+      <div class="avatar" title="Your profile">E</div>
+      <div class="brand">emaindi</div>
+      <button class="icon-btn" id="newChatBtn" aria-label="New chat" title="New chat">＋</button>
+      <button class="icon-btn" id="menuBtn" aria-label="More options" title="More options">⋮</button>
+    </header>
+    <div class="search-wrap"><div class="search-box"><input class="search" id="search" placeholder="Search or start a new chat" autocomplete="off"></div></div>
+    <nav class="filters" aria-label="Chat filters">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="unread">Unread</button>
+      <button class="filter" data-filter="groups">Groups</button>
+    </nav>
+    <div class="section-label">Messages</div>
+    <div class="chat-list" id="chatList"></div>
+    <footer class="sidebar-footer">
+      <div class="avatar">Y</div>
+      <div class="account"><strong>Your emaindi account</strong><small>Private messaging</small></div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings" style="color:var(--navy)">⚙</button>
+    </footer>
+  </aside>
 
+  <main class="main">
+    <section class="welcome" id="welcome">
+      <div class="logo-mark">e</div>
+      <h1>Welcome to emaindi</h1>
+      <p>Choose a conversation to start messaging. Your conversations will appear here when your account is connected.</p>
+      <div class="hint">Your phone remains the primary device</div>
+    </section>
+    <section id="conversation" style="display:none;flex-direction:column;height:100%">
+      <header class="chat-header">
+        <button class="icon-btn mobile-back" id="backBtn" aria-label="Back">‹</button>
+        <div class="avatar" id="peerAvatar">A</div>
+        <div class="peer"><strong id="peerName">Contact</strong><small id="peerStatus">emaindi contact</small></div>
+        <button class="icon-btn" aria-label="More chat options">⋮</button>
+      </header>
+      <div class="messages" id="messages"><div class="day">Today</div></div>
+      <form class="composer" id="composer">
+        <button type="button" class="icon-btn" style="color:var(--navy)" aria-label="Attach">＋</button>
+        <input id="messageInput" placeholder="Message" autocomplete="off" aria-label="Message">
+        <button class="send" type="submit" aria-label="Send">➤</button>
+      </form>
+    </section>
+  </main>
+</div>
+<script>
+/*
+  UI starter only: this page is not yet connected to the Render WebSocket
+  or to the Android phone's local chat database.
+*/
+const demoChats = [
+  {id:"asha",name:"Asha",preview:"Hi! How are you?",time:"10:42",unread:2,group:false,initial:"A",
+   messages:[{text:"Hey! Are you there?",mine:false,time:"10:40"},{text:"Yes, I'm here.",mine:true,time:"10:41"},{text:"Hi! How are you?",mine:false,time:"10:42"}]},
+  {id:"family",name:"Family Group",preview:"See you this evening.",time:"Yesterday",unread:0,group:true,initial:"F",
+   messages:[{text:"Are we meeting today?",mine:false,time:"18:20"},{text:"See you this evening.",mine:true,time:"18:24"}]},
+  {id:"rahul",name:"Rahul",preview:"Photo",time:"Mon",unread:0,group:false,initial:"R",
+   messages:[{text:"I'll send the details soon.",mine:false,time:"16:05"}]}
+];
+let activeChat = null;
+let currentFilter = "all";
+const $ = id => document.getElementById(id);
+function renderChats(){
+  const q = $("search").value.trim().toLowerCase();
+  const filtered = demoChats.filter(c =>
+    (currentFilter==="all" || (currentFilter==="unread" && c.unread>0) || (currentFilter==="groups" && c.group)) &&
+    (!q || c.name.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q))
+  );
+  $("chatList").innerHTML = filtered.length ? filtered.map(c=>`
+    <button class="chat ${activeChat===c.id?"selected":""}" data-id="${c.id}">
+      <div class="avatar">${escapeHtml(c.initial)}</div>
+      <div class="chat-info">
+        <div class="chat-line"><span class="chat-name">${escapeHtml(c.name)}</span><span class="chat-time">${escapeHtml(c.time)}</span></div>
+        <div class="chat-line"><span class="chat-preview">${escapeHtml(c.preview)}</span>${c.unread?`<span class="unread">${c.unread}</span>`:""}</div>
+      </div>
+    </button>`).join("") : `<div style="padding:24px;color:var(--muted);font-size:13px">No chats found.</div>`;
+  document.querySelectorAll(".chat").forEach(el=>el.addEventListener("click",()=>openChat(el.dataset.id)));
+}
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function openChat(id){
+  const chat=demoChats.find(c=>c.id===id); if(!chat)return;
+  activeChat=id; chat.unread=0;
+  $("welcome").style.display="none"; $("conversation").style.display="flex";
+  $("peerName").textContent=chat.name; $("peerAvatar").textContent=chat.initial;
+  $("peerStatus").textContent=chat.group?"Group conversation":"emaindi contact";
+  renderMessages(chat); renderChats(); $("app").classList.add("chat-open");
+}
+function renderMessages(chat){
+  $("messages").innerHTML='<div class="day">Today</div>'+chat.messages.map(m=>
+    `<div class="bubble ${m.mine?"out":"in"}">${escapeHtml(m.text)}<time>${escapeHtml(m.time)}</time></div>`
+  ).join("");
+  $("messages").scrollTop=$("messages").scrollHeight;
+}
+$("search").addEventListener("input",renderChats);
+document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{
+  currentFilter=btn.dataset.filter;
+  document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));
+  renderChats();
+}));
+$("composer").addEventListener("submit",e=>{
+  e.preventDefault();
+  const input=$("messageInput"), text=input.value.trim(); if(!text||!activeChat)return;
+  const chat=demoChats.find(c=>c.id===activeChat);
+  const now=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  chat.messages.push({text,mine:true,time:now}); chat.preview=text; chat.time=now;
+  input.value=""; renderMessages(chat); renderChats();
+});
+$("backBtn").addEventListener("click",()=>$("app").classList.remove("chat-open"));
+$("newChatBtn").addEventListener("click",()=>alert("New chat will be enabled when account and contact search are connected."));
+$("menuBtn").addEventListener("click",()=>alert("Account menu will be connected in the next integration step."));
+$("settingsBtn").addEventListener("click",()=>alert("Settings will be connected in the next integration step."));
+renderChats();
+</script>
+</body>
+</html>
