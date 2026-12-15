@@ -16,7 +16,7 @@ const CONFIG = {
   HOME_PAGE: "home.html",
 
   // The phone app reads this text from the QR code: PREFIX + session id.
-  QR_PREFIX: "emaindi-link:",
+  QR_PREFIX: "emaindi-web:",
 
   POLL_MS: 2000,            // how often the page asks "has the phone scanned it yet?"
   DEFAULT_LIFETIME_S: 120,  // used when the server does not say how long a code lives
